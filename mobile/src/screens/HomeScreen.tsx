@@ -20,6 +20,7 @@ import { RoomHealthDto, RoomOverviewResponse } from "../types/api";
 import { confirmAction, showMessage } from "../utils/dialogs";
 import { USER_STATS_KEY, useUserStats } from "../api/useUserStats";
 import { PlantCard } from "../components/PlantCard";
+import { RoomPhotoSheet, useRoomPhotos } from "../components/RoomPhotos";
 import { colors, gradients } from "../theme";
 
 export const ROOM_OVERVIEW_KEY = ["room-overview"];
@@ -83,6 +84,8 @@ export const HomeScreen = () => {
   });
 
   const statsQuery = useUserStats();
+  const photosQuery = useRoomPhotos();
+  const [photoRoom, setPhotoRoom] = useState<RoomHealthDto | null>(null);
   const plant = statsQuery.data?.stats.plant;
   const doneToday = statsQuery.data?.stats.weekOverview.at(-1)?.count ?? 0;
 
@@ -205,11 +208,26 @@ export const HomeScreen = () => {
                       <Text style={styles.removeText}>🗑️ Entfernen</Text>
                     </TouchableOpacity>
                   ) : (
-                    <Text style={styles.roomDue}>
-                      {room.dueCount === 0
-                        ? "Alles frisch ✅"
-                        : `${room.dueCount} ${room.dueCount === 1 ? "Schritt" : "Schritte"} fällig`}
-                    </Text>
+                    <View style={styles.roomRight}>
+                      <TouchableOpacity
+                        onPress={() => setPhotoRoom(room)}
+                        style={styles.photoChip}
+                        accessibilityLabel={`Vorher-Nachher-Fotos für ${room.name}`}
+                      >
+                        <Text style={styles.photoChipText}>
+                          {photosQuery.data?.[room.id]?.after
+                            ? "📸 ✨"
+                            : photosQuery.data?.[room.id]?.before
+                              ? "📸 Nachher?"
+                              : "📸"}
+                        </Text>
+                      </TouchableOpacity>
+                      <Text style={styles.roomDue}>
+                        {room.dueCount === 0
+                          ? "Alles frisch ✅"
+                          : `${room.dueCount} ${room.dueCount === 1 ? "Schritt" : "Schritte"} fällig`}
+                      </Text>
+                    </View>
                   )}
                 </View>
               </View>
@@ -238,11 +256,28 @@ export const HomeScreen = () => {
           </ScrollView>
         </SafeAreaView>
       </LinearGradient>
+      <RoomPhotoSheet room={photoRoom} onClose={() => setPhotoRoom(null)} />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  roomRight: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  photoChip: {
+    backgroundColor: colors.surface,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  photoChipText: {
+    color: colors.white,
+    fontSize: 12,
+    fontWeight: "700",
+  },
   root: {
     flex: 1,
     backgroundColor: colors.background,

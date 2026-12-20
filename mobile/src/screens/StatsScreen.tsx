@@ -16,6 +16,7 @@ import { WeeklyChart } from "../components/WeeklyChart";
 import { SaveProgressCard } from "../components/SaveProgressCard";
 import { AchievementGrid } from "../components/AchievementGrid";
 import { RewardsPanel } from "../components/RewardsPanel";
+import { RemindersPanel } from "../components/RemindersPanel";
 import { useAchievements, useRewards } from "../api/useProgressData";
 import { colors, gradients, XP_PER_LEVEL } from "../theme";
 import { confirmAction } from "../utils/dialogs";
@@ -189,6 +190,12 @@ export const StatsScreen = () => {
               ) : (
                 <WeeklyChart data={data?.stats.weekOverview ?? []} />
               )}
+            </View>
+
+            <View style={styles.panel}>
+              <Text style={styles.panelTitle}>🔔 Sanfte Erinnerungen</Text>
+
+              <RemindersPanel />
             </View>
 
             <TouchableOpacity

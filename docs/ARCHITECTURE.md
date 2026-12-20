@@ -14,17 +14,18 @@ Mobile (Expo/React Native) <——> REST API (Express + TypeORM) <——> Postgr
 
 ## Domainmodell
 
-| Entität           | Beschreibung                                                                                                                                            |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `User`            | Nutzerprofil inkl. Level, XP und Streak                                                                                                                 |
-| `Room`            | Raum mit individueller Konfiguration und Bezug zum User                                                                                                 |
-| `Item`            | Bereich im Raum (z. B. „Couchtisch“), hat `frequencyDays`                                                                                               |
-| `TaskGroup`       | Logischer Schritt-Bereich (z. B. „Quick Reset“)                                                                                                         |
-| `Task`            | Konkreter Mikro-Task, Reihenfolge & Reward-Punkte                                                                                                       |
-| `TaskProgress`    | Aktueller Stand pro Task & User: zuletzt erledigt, `dueAt` (wieder fällig), zurückgestellt                                                              |
-| `TaskCompletion`  | Protokoll jedes Abhakens (Basis für Statistik, Streak, Fokus-Bonus, Abzeichen); `task` wird beim Löschen eines Raums `NULL`, `roomName` bleibt erhalten |
-| `UserAchievement` | Freigeschaltete Abzeichen (`key`, `unlockedAt`); Definitionen in `services/achievementService.ts`                                                       |
-| `Reward`          | Selbstgewählte Belohnung mit `startXp`/`targetXp` und `redeemedAt`                                                                                      |
+| Entität                               | Beschreibung                                                                                                                                            |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `User`                                | Nutzerprofil inkl. Level, XP und Streak                                                                                                                 |
+| `Room`                                | Raum mit individueller Konfiguration und Bezug zum User                                                                                                 |
+| `Item`                                | Bereich im Raum (z. B. „Couchtisch“), hat `frequencyDays`                                                                                               |
+| `TaskGroup`                           | Logischer Schritt-Bereich (z. B. „Quick Reset“)                                                                                                         |
+| `Task`                                | Konkreter Mikro-Task, Reihenfolge & Reward-Punkte                                                                                                       |
+| `TaskProgress`                        | Aktueller Stand pro Task & User: zuletzt erledigt, `dueAt` (wieder fällig), zurückgestellt                                                              |
+| `TaskCompletion`                      | Protokoll jedes Abhakens (Basis für Statistik, Streak, Fokus-Bonus, Abzeichen); `task` wird beim Löschen eines Raums `NULL`, `roomName` bleibt erhalten |
+| `UserAchievement`                     | Freigeschaltete Abzeichen (`key`, `unlockedAt`); Definitionen in `services/achievementService.ts`                                                       |
+| `Reward`                              | Selbstgewählte Belohnung mit `startXp`/`targetXp` und `redeemedAt`                                                                                      |
+| `CleanSession` / `CleanSessionMember` | „Gemeinsam aufräumen“: Runde mit Code und Ablaufzeit; Mitglieder mit `joinedAt`, `lastSeenAt`, `leftAt`                                                 |
 
 Beziehungen: `User 1:n Room`, `Room 1:n Item`, `Item 1:n TaskGroup`, `TaskGroup 1:n Task`, `Task 1:n TaskProgress`, `Task 1:n TaskCompletion`. `User.isGuest` markiert Gast-Accounts, `User.plantName` den Namen der Pflanze (Stufe wird aus der Anzahl der `TaskCompletion`s berechnet, `utils/plant.ts`). `User 1:n UserAchievement`, `User 1:n Reward`. Eigene Aufgaben sind Items mit `metadata.custom` (und `metadata.oneOff` für einmalige).
 

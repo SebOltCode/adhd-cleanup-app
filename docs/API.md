@@ -228,3 +228,19 @@ brechen sie. Heute noch nichts erledigt zählt nicht als Lücke.
 `POST /tasks/:taskId/complete` liefert `plant` und `plantGrew` (gesetzt, wenn eine neue Stufe erreicht wurde).
 Stufen nach erledigten Schritten: Samen (0), Keimling (1), Sprössling (5), Pflänzchen (12), Busch (25), Knospen (45),
 Blüte (75), Blütenmeer (120). Die Pflanze welkt nie.
+
+## Phase 4: Gemeinsam aufräumen (Body Doubling)
+
+| Methode | Pfad                | Beschreibung                                                                                               |
+| ------- | ------------------- | ---------------------------------------------------------------------------------------------------------- |
+| GET     | `/together/current` | Aktuelle Runde (`session` oder `null`) und `needsName` (Gäste heißen „du“); aktualisiert „zuletzt gesehen“ |
+| POST    | `/together`         | Runde starten: `{ "minutes": 15 \| 30 \| 45 \| 60, "displayName"? }` → `201` mit 6-stelligem `code`        |
+| POST    | `/together/join`    | `{ "code": "K7P2QX", "displayName"? }` (`404` unbekannt/abgelaufen, `409` voll, max. 8)                    |
+| POST    | `/together/leave`   | Runde verlassen; die letzte Person beendet sie                                                             |
+
+Eine Runde zeigt je Person nur `displayName`, `active` (in den letzten 45 s dabei) und `stepsDone` seit dem Beitritt,
+dazu `totalSteps` und `minutesLeft`.
+
+Sanfte Erinnerungen und Vorher-/Nachher-Fotos laufen nur auf dem Gerät (keine API): Erinnerungen werden mit
+`expo-notifications` lokal geplant und entfallen an Tagen mit erledigtem Schritt; Fotos liegen im Dokumente-Ordner der App
+(im Browser verkleinert im `localStorage`).
