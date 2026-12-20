@@ -2,14 +2,21 @@
   "name": "adhd-cleanup-app",
   "version": "0.1.0",
   "private": true,
-  "workspaces": ["backend", "mobile"],
+  "workspaces": [
+    "backend",
+    "mobile"
+  ],
   "scripts": {
     "dev:backend": "npm run dev -w backend",
     "dev:mobile": "npm run start -w mobile",
+    "dev:mobile:tunnel": "npm run start:tunnel -w mobile",
+    "dev:web": "npm run web -w mobile",
+    "dev:desktop": "concurrently -k -n backend,web -c blue,magenta \"npm run dev:backend\" \"npm run dev:web\"",
     "lint": "npm run lint -w backend && npm run lint -w mobile",
     "test": "npm run test -w backend"
   },
   "devDependencies": {
+    "concurrently": "^9.2.5",
     "prettier": "^3.1.1"
   }
 }

@@ -1,141 +1,119 @@
 # ADHS Cleanup Companion
 
 Eine Expo/React-Native-App plus Node.js/Express-Backend, die ADHS-Betroffenen beim Aufräumen unterstützt. Die App zerlegt Haushalts-
- und Organisationsaufgaben in motivierende Mikro-Schritte, verfolgt Fortschritt und belohnt erledigte Tasks mit Dopamin-Triggern.
+und Organisationsaufgaben in motivierende Mikro-Schritte, verfolgt Fortschritt und belohnt erledigte Tasks mit Dopamin-Triggern.
 
-## 🚀 Quickstart
+## ✅ Aktueller Stand (Prototyp lauffähig)
 
-## ✅ Aktueller Stand (bereits testbar)
+Funktioniert und ist getestet:
 
-Ja — du kannst die App **jetzt schon lokal testen** (Backend + Expo-App auf Android/Windows).
+- Ein-Klick-Start ohne Account (Gast); Fortschritt später mit E-Mail + Passwort sichern (+20 XP), Login für gesicherte Accounts, Test-Account im Dev-Modus
+- Wohnungs-Templates inkl. initialer Aufgaben (Wohnzimmer, Küche, Bad)
+- Fokus-Ansicht mit jeweils einer Aufgabe; Reihenfolge bleibt innerhalb eines Bereichs
+- Gamification: Level, XP-Balken, Streak, Tagesziel (3 Schritte), „Schritt x von y“
+- Jubel-Animation beim Abhaken (Konfetti, XP, Tagesziel- und Level-up-Feier, Haptik auf dem Handy)
+- „Heute überspringen“ (Aufgabe kommt morgen wieder) und „Andere Aufgabe anzeigen“
+- Wiederkehrende Aufgaben (Intervall je Bereich) und Raum-Zustand 🟢🟡🔴 im Tab „Zuhause“; der vernachlässigtste Raum kommt zuerst
+- Fokus-Timer mit Countdown-Ring, Pause und +5 XP Fokus-Bonus
+- Onboarding mit Raum-Kacheln (Wohnzimmer, Küche, Bad, Schlafzimmer, Flur, Arbeitsplatz); Räume später im Tab „Zuhause“ ergänzen oder entfernen
+- „Wie viel Energie hast du heute?“ (🪫 2 Min / 🔋 5 Min / ⚡ alles) filtert die Vorschläge
+- „Was nervt dich gerade?“: eigene Aufgaben, von Claude in Mini-Schritte zerlegt (optional `ANTHROPIC_API_KEY` in `backend/.env`, sonst eingebaute Vorlagen), einmalig oder wiederkehrend
+- Tab „Erfolge“: 14 Abzeichen mit Fortschritt (z. B. „Küchen-Held:in“, „Erste Woche“, „Comeback“), neue erscheinen in der Jubel-Animation
+- Streak-Joker: ein ausgelassener Tag pro Woche bricht die Serie nicht
+- Selbstgewählte Belohnungen („Bei 100 XP gönne ich mir einen Kinoabend“) mit Fortschritt auf der Fokus-Seite
+- Statistikansicht: Level, XP, Streak, Wochenübersicht
 
-Aktuell stabil testbar:
+Noch nicht ausgebaut:
 
-- Registrierung/Login
-- Wohnungs-Templates inkl. initialer Aufgaben
-- Fokus-Ansicht mit jeweils einer Aufgabe
-- Aufgabe abhaken + Belohnungs-Overlay
-- einfache Statistikansicht
+- Push-Reminder (`expo-notifications` ist bewusst nicht eingebunden – Expo Go unterstützt Push auf Android nicht mehr)
+- Räume/Aufgaben in der App anlegen (API `POST /api/rooms` existiert, UI fehlt)
+- Migrations-/Prod-Deploy-Strecke
 
-Noch nicht final ausgebaut:
-
-- echte Push-Reminder mit produktiver Expo-Token-Pipeline
-- ausgereifte Migrations-/Prod-Deploy-Strecke
-- vollständige Gamification-Progression (mehrstufige Levelsysteme etc.)
-
-### 1. Repository klonen
-
-```bash
-git clone https://github.com/<dein-account>/adhd-cleanup-app.git
-cd adhd-cleanup-app
-```
-
-### 2. Abhängigkeiten installieren
-
-Nutze am besten Node.js ≥ 18. Auf Windows empfiehlt sich [nvm-windows](https://github.com/coreybutler/nvm-windows).
+## 🖥️ Am Desktop testen (Browser, ein Befehl)
 
 ```bash
 npm install
-npm install -w backend
-npm install -w mobile
+npm run dev:desktop
 ```
 
-### 3. Datenbank starten (Docker)
+Startet Backend (Port 4000) und die App als Web-Version. Dann im Browser `http://localhost:8081` öffnen
+(Chrome: `F12` → `Strg+Shift+M` für die Handy-Ansicht, danach `F5`). Zum schnellen Testen gibt es im
+Dev-Modus den Button **„Mit Test-Account einloggen“** (`admin@test.de` / `admin123`, wird vom Backend automatisch angelegt).
+Beenden mit `Strg+C`. Die Web-Version eignet sich für Abläufe und Logik; Optik und Bedienung bitte zusätzlich auf
+einem echten Gerät prüfen (siehe unten).
+
+## 🚀 Quickstart Handy (ohne Docker, ca. 5 Minuten)
+
+Voraussetzung: Node.js ≥ 20 und auf dem Handy die aktuelle **Expo Go**-App (Projekt nutzt Expo SDK 57).
 
 ```bash
-cd database
-docker compose up -d
-cd ..
+npm install            # installiert Backend + Mobile (npm workspaces)
+npm run dev:backend    # Terminal 1: Backend auf Port 4000 (SQLite, keine DB-Einrichtung nötig)
+npm run dev:mobile     # Terminal 2: Expo / Metro
 ```
 
-Standard-Zugangsdaten:
+Dann:
 
-- Host: `localhost`
-- Port: `5432`
-- Datenbank: `adhd_cleanup`
-- Benutzer: `adhd_admin`
-- Passwort: `adhd_secret`
+1. QR-Code aus Terminal 2 mit Expo Go scannen (Handy und Rechner im selben WLAN).
+2. Die App verbindet sich automatisch mit dem Backend auf dem Rechner, auf dem Metro läuft (`http://<LAN-IP>:4000`).
+3. Account anlegen → erster Task erscheint → abhaken → Overlay → Stats-Tab öffnen.
 
-### 4. Backend im Dev-Modus
+Alternativen:
 
-```bash
-npm run dev:backend
-```
+- **Tunnel** (wenn der QR-Code im WLAN nicht lädt): `EXPO_PUBLIC_API_URL=http://<LAN-IP>:4000 npm run dev:mobile:tunnel`.
+- **Android-Emulator**: Emulator in Android Studio starten, im Metro-Terminal `a` drücken.
 
-Das Backend erzeugt bei Registrierung automatisch Beispielräume, Items und Tasks. Standard-Port: `4000`.
+> ⚠️ Bitte **kein** `npm audit fix --force` ausführen – das installiert inkompatible Expo-/React-Native-Versionen.
+> Neue Expo-Pakete immer mit `npx expo install <paket>` im Ordner `mobile/` hinzufügen. `npx expo-doctor` prüft die Versionen.
 
-### 5. Mobile App mit Expo
-
-```bash
-npm run dev:mobile
-```
-
-- **Android**: `npm run dev:mobile` starten, anschließend in der Metro-Konsole `a` drücken oder in Expo Go den QR-Code scannen.
-- **Windows**: Expo CLI funktioniert über PowerShell oder Git Bash. Stelle sicher, dass Android Studio bzw. ein Emulator läuft oder ein echtes Gerät via USB verbunden ist.
-- **Android-Geräte**: In der Setup-Ansicht der App die eigene Rechner-IP eingeben (z. B. `http://192.168.0.42:4000`).
-
-### 6. Login/Registrierung
-
-1. App öffnen → Setup-Screen.
-2. Backend-URL eintragen.
-3. Account anlegen oder mit vorhandenen Daten einloggen.
-4. Erster Task wird geladen, Belohnungen aktivieren Dopamin-Overlay.
-
-## 🧪 Exakter Testablauf (Windows + Android)
-
-### A) Backend-Schnellcheck (empfohlen vor App-Start)
-
-1. Terminal 1:
-
-```bash
-npm run dev:backend
-```
-
-2. Terminal 2 (Health-Check):
+### Backend-Schnellcheck
 
 ```bash
 curl http://localhost:4000/health
 ```
 
-Wenn kein `/health` vorhanden ist, teste stattdessen Registrierung:
+Erwartung: `{"status":"ok"}`.
+
+### Wichtig unter Windows
+
+- Beim ersten Start die Windows-Firewall-Abfrage für Node.js für **private Netzwerke** erlauben, sonst erreicht das Handy das Backend nicht.
+- Bei Portkonflikten `PORT` in `backend/.env` ändern und die App mit passender `EXPO_PUBLIC_API_URL` starten.
+
+## 🔧 Backend-Konfiguration
+
+Optional: `backend/.env.example` nach `backend/.env` kopieren und anpassen.
+
+- Ohne Konfiguration nutzt das Backend **SQLite** (`backend/adhd-cleanup.sqlite`).
+- Für **Postgres**: `USE_SQLITE=false` und `DATABASE_URL` setzen, Datenbank per Docker starten:
 
 ```bash
-curl -X POST http://localhost:4000/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"displayName":"Test User","email":"test@example.com","password":"Passwort123"}'
+cd database
+docker compose up -d
 ```
 
-Erwartung: JSON-Antwort mit User/Token (oder Hinweis, dass der User schon existiert).
+```env
+USE_SQLITE=false
+DATABASE_URL=postgres://adhd_admin:adhd_secret@localhost:5432/adhd_cleanup
+JWT_SECRET=super_secret_key
+TYPEORM_SYNC=true
+```
 
-### B) Android testen (Expo Go)
+Nach dem Start synchronisiert TypeORM automatisch das Schema. Bei der Registrierung werden Default-Räume, Items und Tasks angelegt.
 
-1. Auf dem Android-Gerät **Expo Go** installieren.
-2. Im Projekt:
+## 📱 Mobile-Konfiguration
+
+- Die Server-Adresse ist bewusst **keine Einstellung in der App** (hürdenfreier Einstieg).
+- Feste Backend-URL über `EXPO_PUBLIC_API_URL` (z. B. `EXPO_PUBLIC_API_URL=http://192.168.0.42:4000 npm run dev:mobile`); ohne Angabe wird der Rechner verwendet, auf dem Metro läuft.
+
+## 🧪 Tests & Linting
 
 ```bash
-npm run dev:mobile
+npm test                             # Backend-API-Tests (eigene Temp-SQLite, kein Server nötig)
+npm run lint                         # Backend- und Mobile-Linting
+npm run build -w backend             # TypeScript-Build des Backends
+npm run typecheck -w mobile          # TypeScript-Check der App
+cd mobile && npx expo-doctor         # Expo-Abhängigkeiten prüfen
 ```
-
-3. QR-Code mit Expo Go scannen.
-4. In der Setup-Ansicht als API-URL die LAN-IP deines Rechners eintragen, z. B.:
-
-```txt
-http://192.168.0.42:4000
-```
-
-5. Registrieren → erster Task erscheint → Task abhaken → Belohnungs-Overlay prüfen → Stats-Tab öffnen.
-
-### C) Windows testen (Entwicklungsrechner)
-
-Variante 1 (empfohlen): Android Emulator unter Windows starten und im Metro-Terminal `a` drücken.
-
-Variante 2: Physisches Android-Gerät per USB/WLAN + Expo Go wie oben.
-
-Wichtig unter Windows:
-
-- Firewall-Freigabe für Node/Expo erlauben (sonst Gerät erreicht Backend nicht).
-- Backend muss auf `4000` laufen, bevor die App gestartet wird.
-- Bei Portkonflikten Port anpassen und dieselbe URL in der App setzen.
 
 ## 📦 Projektstruktur
 
@@ -147,99 +125,25 @@ database/         Docker Compose + Init-SQL
 docs/             Architektur- & API-Übersicht
 ```
 
-## 🔧 Backend-Konfiguration
-
-Leg eine `.env` im Verzeichnis `backend/` an:
-
-```env
-PORT=4000
-DATABASE_URL=postgres://adhd_admin:adhd_secret@localhost:5432/adhd_cleanup
-JWT_SECRET=super_secret_key
-TYPEORM_SYNC=true
-```
-
-> **Hinweis:** Für lokale Tests kann alternativ SQLite genutzt werden. Setze `USE_SQLITE=true` und optional `SQLITE_PATH=./adhd-cleanup.sqlite`.
-
-Nach dem Start synchronisiert TypeORM automatisch das Schema und legt Default-Daten an.
-
-## 📱 Mobile-Konfiguration
-
-- Öffentliche Backend-URL über `EXPO_PUBLIC_API_URL` setzen (z. B. `.env` im Projekt root oder beim Start `EXPO_PUBLIC_API_URL=http://192.168.0.42:4000 npm run dev:mobile`).
-- Push Notifications sind vorbereitet (`expo-notifications`), müssen aber später mit einem echten Expo-Projekt verknüpft werden.
-
-## 🧪 Tests & Linting
-
-```bash
-npm run lint           # führt Backend- und Mobile-Linting aus
-npm run test           # (Platzhalter) Backend Tests
-```
-
-Backend-Linting verwendet ESLint, das mobile Projekt nutzt `expo lint`.
-
-## 🛠️ Windows-spezifische Tipps
-
-- Verwende `wsl --install` oder Git Bash, falls PowerShell Probleme mit langen Pfaden hat.
-- Docker Desktop benötigt Administratorrechte und aktivierte Hyper-V/WSL2.
-- Setze in `database/docker-compose.yml` bei Bedarf einen anderen Port, falls `5432` belegt ist.
-
-## 📊 Beispiel-Workflow
-
-1. Account anlegen → Default-Räume „Wohnzimmer“, „Küche“, „Bad“ werden erzeugt.
-2. Taskscreen zeigt immer genau einen Task.
-3. Nach Abschluss erscheint ein Celebration-Overlay, Erfahrungspunkte werden gutgeschrieben.
-4. Statistikseite visualisiert erledigte Tasks der Woche, Anzahl der Räume und Gesamt-Fortschritt.
-
 ## 📚 Weitere Dokumentation
 
 - [docs/API.md](docs/API.md) – REST-Endpunkte & Beispielpayloads
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) – Überblick über Frontend/Backend und Datenmodell
 - [docs/UX-Guidelines.md](docs/UX-Guidelines.md) – ADHS-gerechte UX-Prinzipien & Design Tokens
 
-
 ## 🧯 PR-Fehler: „Binärdaten werden nicht unterstützt"
 
 Wenn beim Erstellen eines Pull Requests diese Meldung erscheint, sind meist **binäre Dateien** (z. B. `*.apk`, `*.aab`, `*.db`, ZIPs, Screenshots) im Commit oder im Staging enthalten.
 
-Schnelle Lösung:
-
 ```bash
 git status
 git diff --name-only --cached
-```
-
-Binärdateien aus dem Staging entfernen:
-
-```bash
 git restore --staged <datei>
 ```
 
-Falls sie nicht ins Repo sollen, zusätzlich ignorieren (siehe `.gitignore`) und lokal entfernen:
-
-```bash
-rm <datei>
-git add .gitignore
-```
-
-Danach PR erneut erstellen.
-
-## 🧪 Verifizierter Laufzeit-Status (Stand: 21.04.2026)
-
-Durch lokale Smoke-Tests ist aktuell verifiziert:
-
-- Backend startet im Dev-Modus mit SQLite (`USE_SQLITE=true`) und liefert `/health`.
-- User-Registrierung/Login über `POST /api/auth/register` und `POST /api/auth/login` funktionieren.
-- Token-geschützte Endpunkte wie `GET /api/tasks/next` und `GET /api/users/me` antworten erwartungsgemäß.
-
-Für Nutzer-Tests empfohlen:
-
-1. lokal mit SQLite starten (kein Docker nötig) für schnellen Funktionstest,
-2. danach optional Postgres via `database/docker-compose.yml` testen,
-3. mobile App gegen `http://<LAN-IP>:4000` verbinden und Setup/Login/Task-Flow prüfen.
+Falls sie nicht ins Repo sollen, zusätzlich in `.gitignore` aufnehmen.
 
 ## 📦 Deployment / Builds
 
-- **Backend**: via Docker-Compose oder beliebigem Node.js-Host deployen.
+- **Backend**: `npm run build -w backend` und `npm start -w backend` auf einem Node.js-Host, oder via Docker-Compose.
 - **Mobile**: `eas build -p android` bzw. `eas build -p ios` (EAS-Project-ID in `mobile/app.config.ts` anpassen).
-- **Push Notifications**: `expo-notifications` ist integriert, benötigt aber Server-Token-Konfiguration.
-
-Viel Erfolg beim weiteren Ausbau! 🎉

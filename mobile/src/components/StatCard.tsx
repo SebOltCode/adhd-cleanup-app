@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { colors } from "../theme";
 
 type StatCardProps = {
   label: string;
@@ -7,9 +8,35 @@ type StatCardProps = {
   accentColor?: string;
 };
 
-export const StatCard = ({ label, value, accentColor = "#4685ff" }: StatCardProps) => (
-  <View className="flex-1 rounded-2xl p-4" style={{ backgroundColor: `${accentColor}15` }}>
-    <Text className="text-xs uppercase tracking-wide text-white/80">{label}</Text>
-    <Text className="text-2xl font-semibold text-white mt-1">{value}</Text>
+export const StatCard = ({
+  label,
+  value,
+  accentColor = colors.primary,
+}: StatCardProps) => (
+  <View style={[styles.card, { backgroundColor: `${accentColor}26` }]}>
+    <Text style={styles.label} numberOfLines={1}>
+      {label}
+    </Text>
+    <Text style={styles.value}>{value}</Text>
   </View>
 );
+
+const styles = StyleSheet.create({
+  card: {
+    flex: 1,
+    borderRadius: 16,
+    padding: 16,
+  },
+  label: {
+    fontSize: 12,
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+    color: colors.textSoft,
+  },
+  value: {
+    fontSize: 24,
+    fontWeight: "600",
+    color: colors.white,
+    marginTop: 4,
+  },
+});

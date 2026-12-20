@@ -7,28 +7,22 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   version: "0.1.0",
   orientation: "portrait",
   scheme: "adhdcleanup",
-  userInterfaceStyle: "automatic",
+  userInterfaceStyle: "dark",
   splash: {
     resizeMode: "contain",
     backgroundColor: "#071333",
   },
-  updates: {
-    fallbackToCacheTimeout: 0,
-  },
-  assetBundlePatterns: ["**/*"],
   ios: {
     supportsTablet: true,
     bundleIdentifier: "com.example.adhdcleanup",
   },
   android: {
     package: "com.example.adhdcleanup",
-    permissions: ["NOTIFICATIONS"],
   },
   extra: {
-    apiUrl: process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:4000",
+    apiUrl: process.env.EXPO_PUBLIC_API_URL,
     eas: {
       projectId: process.env.EAS_PROJECT_ID ?? "00000000-0000-0000-0000-000000000000",
     },
   },
-  plugins: ["expo-notifications"],
 });

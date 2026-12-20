@@ -32,6 +32,10 @@ export class User {
   @Column({ default: 0 })
   streak!: number;
 
+  // Gast-Accounts entstehen per Ein-Klick-Start und können später gesichert werden.
+  @Column({ default: false })
+  isGuest!: boolean;
+
   @CreateDateColumn()
   createdAt!: Date;
 
