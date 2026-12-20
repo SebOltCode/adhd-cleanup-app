@@ -217,3 +217,14 @@ erreicht) und `savedByJoker`. `/users/me` enthält `stats.streakJoker { availabl
 
 **Streak-Joker:** Pro Kalenderwoche (ab Montag) darf ein einzelner Tag fehlen, ohne dass die Serie reißt. Zwei Tage am Stück
 brechen sie. Heute noch nichts erledigt zählt nicht als Lücke.
+
+## Wachsende Pflanze
+
+| Methode | Pfad              | Beschreibung                                           |
+| ------- | ----------------- | ------------------------------------------------------ |
+| PATCH   | `/users/me/plant` | `{ "name": "Gustav" }` (1–24 Zeichen) – Pflanze taufen |
+
+`/users/me` enthält `stats.plant { name, steps, stage, maxStage, stageName, emoji, growth, nextStageName, stepsToNext }`.
+`POST /tasks/:taskId/complete` liefert `plant` und `plantGrew` (gesetzt, wenn eine neue Stufe erreicht wurde).
+Stufen nach erledigten Schritten: Samen (0), Keimling (1), Sprössling (5), Pflänzchen (12), Busch (25), Knospen (45),
+Blüte (75), Blütenmeer (120). Die Pflanze welkt nie.

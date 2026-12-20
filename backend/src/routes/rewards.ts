@@ -82,11 +82,9 @@ router.post(
       (reward) => !reward.redeemedAt,
     );
     if (open.length >= MAX_OPEN_REWARDS) {
-      return res
-        .status(409)
-        .json({
-          message: "Erst eine Belohnung einlösen, dann eine neue anlegen 😉",
-        });
+      return res.status(409).json({
+        message: "Erst eine Belohnung einlösen, dann eine neue anlegen 😉",
+      });
     }
 
     const repository = AppDataSource.getRepository(Reward);
@@ -132,11 +130,9 @@ router.post(
         .json({ message: "Schon eingelöst – hoffentlich war's schön!" });
     }
     if (user.experience < reward.targetXp) {
-      return res
-        .status(409)
-        .json({
-          message: `Noch ${reward.targetXp - user.experience} XP bis dahin`,
-        });
+      return res.status(409).json({
+        message: `Noch ${reward.targetXp - user.experience} XP bis dahin`,
+      });
     }
     // XP werden nicht abgezogen: Belohnungen sind ein Geschenk, kein Shop.
     reward.redeemedAt = new Date();

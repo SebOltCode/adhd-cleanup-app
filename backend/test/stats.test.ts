@@ -53,3 +53,22 @@ describe("Streak mit Joker", () => {
     );
   });
 });
+
+describe("Wachsende Pflanze", () => {
+  it("wächst in Stufen und zeigt den Weg zur nächsten", async () => {
+    const { plantFor } = await import("../src/utils/plant");
+    assert.equal(plantFor(0).stageName, "Samen");
+    assert.equal(plantFor(0).stepsToNext, 1);
+    assert.equal(plantFor(1).stageName, "Keimling");
+    const mid = plantFor(8);
+    assert.equal(mid.stageName, "Sprössling");
+    assert.equal(mid.stepsToNext, 4);
+    assert.ok(mid.growth > 0 && mid.growth < 1);
+    const top = plantFor(500, "  Gustav ");
+    assert.equal(top.stageName, "Blütenmeer");
+    assert.equal(top.nextStageName, null);
+    assert.equal(top.growth, 1);
+    assert.equal(top.name, "Gustav");
+    assert.equal(plantFor(3, "").name, "Fleur");
+  });
+});

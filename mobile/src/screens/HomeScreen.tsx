@@ -18,7 +18,8 @@ import { HealthBar, healthColor, healthLabel } from "../components/HealthBar";
 import { RoomTiles, useRoomTemplates } from "../components/RoomTiles";
 import { RoomHealthDto, RoomOverviewResponse } from "../types/api";
 import { confirmAction, showMessage } from "../utils/dialogs";
-import { USER_STATS_KEY } from "../api/useUserStats";
+import { USER_STATS_KEY, useUserStats } from "../api/useUserStats";
+import { PlantCard } from "../components/PlantCard";
 import { colors, gradients } from "../theme";
 
 export const ROOM_OVERVIEW_KEY = ["room-overview"];
@@ -81,6 +82,10 @@ export const HomeScreen = () => {
     enabled: Boolean(token),
   });
 
+  const statsQuery = useUserStats();
+  const plant = statsQuery.data?.stats.plant;
+  const doneToday = statsQuery.data?.stats.weekOverview.at(-1)?.count ?? 0;
+
   const rooms = data?.rooms ?? [];
   const existingNames = new Set(rooms.map((room) => room.name));
   const addableTemplates = (templatesQuery.data ?? []).filter(
@@ -101,11 +106,16 @@ export const HomeScreen = () => {
             refreshControl={
               <RefreshControl
                 refreshing={isRefetching}
-                onRefresh={refetch}
+                onRefresh={() => {
+                  void refetch();
+                  void statsQuery.refetch();
+                }}
                 tintColor={colors.white}
               />
             }
           >
+            {plant ? <PlantCard plant={plant} doneToday={doneToday} /> : null}
+
             <View style={styles.titleRow}>
               <Text style={styles.title}>Dein Zuhause 🏠</Text>
               {rooms.length > 0 ? (

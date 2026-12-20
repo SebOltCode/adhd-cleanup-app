@@ -57,6 +57,8 @@ export type CompleteTaskResponse = {
   achievements: AchievementDto[];
   rewardsReached: RewardDto[];
   savedByJoker: boolean;
+  plant?: PlantDto;
+  plantGrew?: PlantDto | null;
   nextTask: TaskDto | null;
   pendingCount: number;
   tooLongCount?: number;
@@ -94,6 +96,7 @@ export type UserStatsResponse = {
     completedThisWeek: number;
     weekOverview: WeekOverviewEntry[];
     homeHealth: number;
+    plant: PlantDto;
     streakJoker: { available: boolean; lastUsedFor: string | null };
   };
 };
@@ -159,4 +162,16 @@ export type RewardDto = {
   xpLeft: number;
   reached: boolean;
   redeemedAt: string | null;
+};
+
+export type PlantDto = {
+  name: string;
+  steps: number;
+  stage: number;
+  maxStage: number;
+  stageName: string;
+  emoji: string;
+  growth: number;
+  nextStageName: string | null;
+  stepsToNext: number;
 };

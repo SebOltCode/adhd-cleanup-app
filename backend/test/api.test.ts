@@ -778,3 +778,49 @@ describe("Phase 3: Abzeichen & Belohnungen", () => {
     assert.equal(removed.status, 204);
   });
 });
+
+describe("Wachsende Pflanze (API)", () => {
+  it("wächst beim Abhaken und lässt sich taufen", async () => {
+    const token = (await call("POST", "/api/auth/guest")).json.token as string;
+    const me = await call("GET", "/api/users/me", undefined, token);
+    assert.equal(me.json.stats.plant.stageName, "Samen");
+
+    const next = await call("GET", "/api/tasks/next", undefined, token);
+    const done = await call(
+      "POST",
+      `/api/tasks/${next.json.task.id}/complete`,
+      undefined,
+      token,
+    );
+    assert.equal(
+      done.json.plantGrew?.stageName,
+      "Keimling",
+      "erster Schritt lässt den Samen keimen",
+    );
+    const again = await call(
+      "POST",
+      `/api/tasks/${done.json.nextTask.id}/complete`,
+      undefined,
+      token,
+    );
+    assert.equal(again.json.plantGrew, null);
+    assert.equal(again.json.plant.steps, 2);
+
+    const invalid = await call(
+      "PATCH",
+      "/api/users/me/plant",
+      { name: "" },
+      token,
+    );
+    assert.equal(invalid.status, 400);
+    const named = await call(
+      "PATCH",
+      "/api/users/me/plant",
+      { name: "Gustav" },
+      token,
+    );
+    assert.equal(named.json.plant.name, "Gustav");
+    const after = await call("GET", "/api/users/me", undefined, token);
+    assert.equal(after.json.stats.plant.name, "Gustav");
+  });
+});

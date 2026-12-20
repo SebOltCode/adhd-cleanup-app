@@ -36,6 +36,10 @@ export class User {
   @Column({ default: false })
   isGuest!: boolean;
 
+  // Name der Pflanze, die mit jedem Schritt wächst (null = Standardname).
+  @Column({ type: "varchar", nullable: true })
+  plantName?: string | null;
+
   @CreateDateColumn()
   createdAt!: Date;
 

@@ -20,7 +20,10 @@ export const backfillCompletions = async () => {
   await AppDataSource.transaction(async (manager) => {
     for (const entry of legacyEntries) {
       const completedAt = entry.completedAt ?? entry.updatedAt;
-      entry.dueAt = computeDueAt(completedAt, entry.task.group.item.frequencyDays);
+      entry.dueAt = computeDueAt(
+        completedAt,
+        entry.task.group.item.frequencyDays,
+      );
       await manager.save(TaskProgress, entry);
       await manager.save(
         TaskCompletion,
