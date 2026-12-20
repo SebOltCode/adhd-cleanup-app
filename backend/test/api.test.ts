@@ -824,3 +824,124 @@ describe("Wachsende Pflanze (API)", () => {
     assert.equal(after.json.stats.plant.name, "Gustav");
   });
 });
+
+describe("Phase 4: Gemeinsam aufräumen", () => {
+  it("startet eine Runde, lässt andere per Code beitreten und zählt Schritte", async () => {
+    const hostToken = (await call("POST", "/api/auth/guest")).json
+      .token as string;
+    const friendToken = (await call("POST", "/api/auth/guest")).json
+      .token as string;
+
+    const empty = await call(
+      "GET",
+      "/api/together/current",
+      undefined,
+      hostToken,
+    );
+    assert.equal(empty.json.session, null);
+    assert.equal(
+      empty.json.needsName,
+      true,
+      "Gäste heißen „du“ und brauchen einen Namen",
+    );
+
+    const noName = await call(
+      "POST",
+      "/api/together",
+      { minutes: 30 },
+      hostToken,
+    );
+    assert.equal(noName.status, 400);
+    const badMinutes = await call(
+      "POST",
+      "/api/together",
+      { minutes: 7, displayName: "Mara" },
+      hostToken,
+    );
+    assert.equal(badMinutes.status, 400);
+
+    const started = await call(
+      "POST",
+      "/api/together",
+      { minutes: 30, displayName: "Mara" },
+      hostToken,
+    );
+    assert.equal(started.status, 201);
+    const code = started.json.session.code as string;
+    assert.match(code, /^[A-Z2-9]{6}$/);
+    assert.equal(started.json.session.isHost, true);
+
+    const wrong = await call(
+      "POST",
+      "/api/together/join",
+      { code: "ZZZZZZ", displayName: "Jo" },
+      friendToken,
+    );
+    assert.equal(wrong.status, 404);
+    const joined = await call(
+      "POST",
+      "/api/together/join",
+      { code: code.toLowerCase(), displayName: "Jo" },
+      friendToken,
+    );
+    assert.equal(joined.status, 200);
+    assert.deepEqual(
+      joined.json.session.members.map((member: Json) => member.displayName),
+      ["Mara", "Jo"],
+    );
+
+    const next = await call("GET", "/api/tasks/next", undefined, friendToken);
+    await call(
+      "POST",
+      `/api/tasks/${next.json.task.id}/complete`,
+      undefined,
+      friendToken,
+    );
+
+    const hostView = await call(
+      "GET",
+      "/api/together/current",
+      undefined,
+      hostToken,
+    );
+    const jo = hostView.json.session.members.find(
+      (member: Json) => member.displayName === "Jo",
+    );
+    assert.equal(jo.stepsDone, 1);
+    assert.equal(jo.isYou, false);
+    assert.equal(jo.active, true);
+    assert.equal(hostView.json.session.totalSteps, 1);
+    assert.ok(hostView.json.session.minutesLeft > 25);
+
+    const left = await call(
+      "POST",
+      "/api/together/leave",
+      undefined,
+      friendToken,
+    );
+    assert.equal(left.status, 204);
+    const afterLeave = await call(
+      "GET",
+      "/api/together/current",
+      undefined,
+      hostToken,
+    );
+    assert.equal(afterLeave.json.session.members.length, 1);
+    const friendNow = await call(
+      "GET",
+      "/api/together/current",
+      undefined,
+      friendToken,
+    );
+    assert.equal(friendNow.json.session, null);
+
+    await call("POST", "/api/together/leave", undefined, hostToken);
+    const closed = await call(
+      "POST",
+      "/api/together/join",
+      { code },
+      friendToken,
+    );
+    assert.equal(closed.status, 404, "leere Runde ist beendet");
+  });
+});

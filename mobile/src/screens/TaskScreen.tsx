@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
-import * as Haptics from "expo-haptics";
 import { useRef, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
@@ -27,6 +26,13 @@ import { FOCUS_BONUS_XP, FocusTimer } from "../components/FocusTimer";
 import { EnergyChip, EnergyPicker } from "../components/EnergyPicker";
 import { AddTaskSheet } from "../components/AddTaskSheet";
 import { useEnergy } from "../hooks/useEnergy";
+import { useReminderSync } from "../hooks/useReminders";
+import {
+  TOGETHER_KEY,
+  TogetherBanner,
+  TogetherSheet,
+  useTogether,
+} from "../components/Together";
 import {
   ACHIEVEMENTS_KEY,
   REWARDS_KEY,
@@ -42,20 +48,10 @@ import {
 import { useAuth } from "../providers/AuthProvider";
 import { colors, gradients } from "../theme";
 import { showMessage } from "../utils/dialogs";
+import { vibrate } from "../utils/haptics";
 
 const NEXT_TASK_KEY = ["next-task"];
 const DAILY_GOAL = 3;
-
-const vibrate = (type: "success" | "light") => {
-  if (Platform.OS === "web") {
-    return;
-  }
-  if (type === "success") {
-    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-  } else {
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-  }
-};
 
 export const TaskScreen = () => {
   const api = useApiClient();
@@ -73,6 +69,9 @@ export const TaskScreen = () => {
     rewardsQuery.data?.find((reward) => !reward.redeemedAt) ?? null;
   const [energyPickerOpen, setEnergyPickerOpen] = useState(false);
   const [addTaskOpen, setAddTaskOpen] = useState(false);
+  const [togetherOpen, setTogetherOpen] = useState(false);
+  const togetherQuery = useTogether();
+  const togetherSession = togetherQuery.data?.session ?? null;
   // Energie-Level filtert die Vorschläge; Power = keine Grenze.
   const energyParams = energy.maxMinutes
     ? { maxMinutes: energy.maxMinutes }
@@ -94,6 +93,8 @@ export const TaskScreen = () => {
   const profile = stats?.user ?? user;
   const level = profile?.level ?? 1;
   const doneToday = stats?.stats.weekOverview.at(-1)?.count ?? 0;
+  // Erinnerungen von heute fallen weg, sobald ein Schritt geschafft ist.
+  useReminderSync(stats ? doneToday : undefined);
 
   const showError = (title: string) => (mutationError: unknown) => {
     showMessage(
@@ -184,6 +185,7 @@ export const TaskScreen = () => {
       void queryClient.invalidateQueries({ queryKey: USER_STATS_KEY });
       void queryClient.invalidateQueries({ queryKey: ACHIEVEMENTS_KEY });
       void queryClient.invalidateQueries({ queryKey: REWARDS_KEY });
+      void queryClient.invalidateQueries({ queryKey: TOGETHER_KEY });
       void refreshUser();
     },
     onError: showError("Abhaken fehlgeschlagen"),
@@ -320,6 +322,10 @@ export const TaskScreen = () => {
               nextReward={nextReward}
             />
 
+            {togetherSession ? (
+              <TogetherBanner session={togetherSession} />
+            ) : null}
+
             {energy.isLoaded && (!energy.level || energyPickerOpen) ? (
               <EnergyPicker
                 onChoose={(level) => {
@@ -435,6 +441,18 @@ export const TaskScreen = () => {
                 Wir zerlegen es in Mini-Schritte
               </Text>
             </TouchableOpacity>
+
+            {!togetherSession ? (
+              <TouchableOpacity
+                onPress={() => setTogetherOpen(true)}
+                style={styles.togetherButton}
+              >
+                <Text style={styles.addTaskTitle}>👯 Gemeinsam aufräumen</Text>
+                <Text style={styles.addTaskHint}>
+                  Mit Freund:innen gleichzeitig – per Code
+                </Text>
+              </TouchableOpacity>
+            ) : null}
           </ScrollView>
         </SafeAreaView>
       </LinearGradient>
@@ -459,6 +477,11 @@ export const TaskScreen = () => {
           void queryClient.invalidateQueries({ queryKey: ROOM_OVERVIEW_KEY });
           void queryClient.invalidateQueries({ queryKey: USER_STATS_KEY });
         }}
+      />
+      <TogetherSheet
+        visible={togetherOpen}
+        needsName={togetherQuery.data?.needsName ?? false}
+        onClose={() => setTogetherOpen(false)}
       />
       <CelebrationOverlay celebration={celebration} />
     </View>
@@ -493,6 +516,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderStyle: "dashed",
     borderColor: colors.border,
+    paddingVertical: 16,
+    alignItems: "center",
+  },
+  togetherButton: {
+    marginTop: 12,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: "rgba(56,189,248,0.5)",
     paddingVertical: 16,
     alignItems: "center",
   },

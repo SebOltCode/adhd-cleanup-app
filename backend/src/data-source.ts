@@ -5,6 +5,8 @@ import { Room } from "./models/Room";
 import { Task } from "./models/Task";
 import { TaskGroup } from "./models/TaskGroup";
 import { Reward } from "./models/Reward";
+import { CleanSession } from "./models/CleanSession";
+import { CleanSessionMember } from "./models/CleanSessionMember";
 import { TaskCompletion } from "./models/TaskCompletion";
 import { UserAchievement } from "./models/UserAchievement";
 import { TaskProgress } from "./models/TaskProgress";
@@ -20,6 +22,8 @@ const entities = [
   TaskCompletion,
   UserAchievement,
   Reward,
+  CleanSession,
+  CleanSessionMember,
 ];
 
 const isProduction = process.env.NODE_ENV === "production";

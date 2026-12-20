@@ -175,3 +175,25 @@ export type PlantDto = {
   nextStageName: string | null;
   stepsToNext: number;
 };
+
+export type TogetherMemberDto = {
+  displayName: string;
+  isYou: boolean;
+  isHost: boolean;
+  active: boolean;
+  stepsDone: number;
+};
+
+export type TogetherSessionDto = {
+  code: string;
+  endsAt: string;
+  minutesLeft: number;
+  isHost: boolean;
+  members: TogetherMemberDto[];
+  totalSteps: number;
+};
+
+export type TogetherResponse = {
+  session: TogetherSessionDto | null;
+  needsName?: boolean;
+};

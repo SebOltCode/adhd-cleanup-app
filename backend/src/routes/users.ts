@@ -106,12 +106,10 @@ router.patch(
   asyncHandler(async (req: AuthenticatedRequest, res) => {
     const parsed = plantNameSchema.safeParse(req.body);
     if (!parsed.success) {
-      return res
-        .status(400)
-        .json({
-          message: "Der Name braucht 1 bis 24 Zeichen",
-          issues: parsed.error.issues,
-        });
+      return res.status(400).json({
+        message: "Der Name braucht 1 bis 24 Zeichen",
+        issues: parsed.error.issues,
+      });
     }
     const user = req.currentUser;
     if (!user) {

@@ -21,6 +21,9 @@ Funktioniert und ist getestet:
 - Tab „Erfolge“: 14 Abzeichen mit Fortschritt (z. B. „Küchen-Held:in“, „Erste Woche“, „Comeback“), neue erscheinen in der Jubel-Animation
 - Streak-Joker: ein ausgelassener Tag pro Woche bricht die Serie nicht
 - Wachsende Pflanze im Tab „Zuhause“: wächst mit jedem Schritt in 8 Stufen vom Samen zum Blütenmeer, lässt sich taufen und welkt nie
+- Sanfte Erinnerungen zu selbst gewählten Zeiten (max. 3 am Tag), still an Tagen mit erledigtem Schritt
+- „Gemeinsam aufräumen“: Runde per 6-stelligem Code, man sieht, wer gerade mit aufräumt („Mara räumt auch gerade 💪“)
+- Vorher-/Nachher-Fotos je Raum, nur auf dem Gerät gespeichert
 - Selbstgewählte Belohnungen („Bei 100 XP gönne ich mir einen Kinoabend“) mit Fortschritt auf der Fokus-Seite
 - Statistikansicht: Level, XP, Streak, Wochenübersicht
 

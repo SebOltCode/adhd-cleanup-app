@@ -7,6 +7,7 @@ import roomRoutes from "./routes/rooms";
 import taskRoutes from "./routes/tasks";
 import userRoutes from "./routes/users";
 import rewardRoutes from "./routes/rewards";
+import togetherRoutes from "./routes/together";
 
 const app = express();
 
@@ -23,6 +24,7 @@ app.use("/api/rooms", roomRoutes);
 app.use("/api/tasks", taskRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/rewards", rewardRoutes);
+app.use("/api/together", togetherRoutes);
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
