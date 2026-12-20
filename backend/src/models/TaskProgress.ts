@@ -29,6 +29,10 @@ export class TaskProgress {
   @Column({ nullable: true })
   lastAttemptedAt?: Date;
 
+  // Ab wann die Aufgabe nach dem letzten Abhaken wieder fällig ist (Tagesbeginn + Intervall des Bereichs).
+  @Column({ nullable: true })
+  dueAt?: Date;
+
   @Column({ type: "int", default: 0 })
   rewardCollected!: number;
 

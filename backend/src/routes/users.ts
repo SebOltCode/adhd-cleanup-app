@@ -1,14 +1,18 @@
 import { Router } from "express";
 import { MoreThan } from "typeorm";
 import { AppDataSource } from "../data-source";
-import { authenticate, AuthenticatedRequest } from "../middleware/authMiddleware";
-import { Room } from "../models/Room";
-import { TaskProgress } from "../models/TaskProgress";
+import {
+  authenticate,
+  AuthenticatedRequest,
+} from "../middleware/authMiddleware";
+import { TaskCompletion } from "../models/TaskCompletion";
 import { User } from "../models/User";
 import { asyncHandler } from "../utils/asyncHandler";
-import { startOfDay } from "../utils/date";
-import { calculateStreak } from "../utils/stats";
-import { countPendingTasksForUser } from "../services/taskService";
+import { DAY_MS, startOfDay } from "../utils/date";
+import { calculateStreakDetails } from "../utils/stats";
+import { syncAchievements } from "../services/achievementService";
+import { toUserDto } from "../utils/userDto";
+import { computeRoomHealth, loadTaskStates } from "../services/taskService";
 
 const router = Router();
 
@@ -20,79 +24,86 @@ router.get(
     if (!user) {
       return res.status(401).json({ message: "Nicht authentifiziert" });
     }
-    const roomRepository = AppDataSource.getRepository(Room);
-    const progressRepository = AppDataSource.getRepository(TaskProgress);
-    const userRepository = AppDataSource.getRepository(User);
+    const completionRepository = AppDataSource.getRepository(TaskCompletion);
 
-    const roomsCount = await roomRepository.count({ where: { user: { id: user.id } } });
-    const pendingCount = await countPendingTasksForUser(user.id);
-    const totalCompleted = await progressRepository.count({
-      where: { user: { id: user.id }, completed: true },
+    const states = await loadTaskStates(user.id);
+    const rooms = computeRoomHealth(states);
+    const pendingCount = states.filter((state) => state.due).length;
+    const totalCompleted = await completionRepository.count({
+      where: { user: { id: user.id } },
     });
 
-    const now = new Date();
-    const sevenDaysAgo = new Date(now.getTime() - 6 * 24 * 60 * 60 * 1000);
-    const startSevenDaysAgo = startOfDay(sevenDaysAgo);
-
-    const recentCompletions = await progressRepository.find({
+    const startSevenDaysAgo = startOfDay(new Date(Date.now() - 6 * DAY_MS));
+    const recentCompletions = await completionRepository.find({
       where: {
         user: { id: user.id },
-        completed: true,
         completedAt: MoreThan(startSevenDaysAgo),
       },
-      order: { completedAt: "ASC" },
     });
 
     const weekOverview = Array.from({ length: 7 }).map((_, index) => {
-      const day = new Date(startSevenDaysAgo.getTime() + index * 24 * 60 * 60 * 1000);
-      const dayKey = startOfDay(day).getTime();
-      const count = recentCompletions.filter((entry) =>
-        entry.completedAt ? startOfDay(entry.completedAt).getTime() === dayKey : false,
+      const day = startOfDay(
+        new Date(startSevenDaysAgo.getTime() + index * DAY_MS + DAY_MS / 2),
+      );
+      const count = recentCompletions.filter(
+        (entry) => startOfDay(entry.completedAt).getTime() === day.getTime(),
       ).length;
-      return {
-        day,
-        count,
-      };
+      return { day: day.toISOString(), count };
     });
 
-    const completedThisWeek = weekOverview.reduce((sum, day) => sum + day.count, 0);
-
-    const streakCompletions = await progressRepository.find({
-      where: { user: { id: user.id }, completed: true },
+    const streakCompletions = await completionRepository.find({
+      where: { user: { id: user.id } },
       order: { completedAt: "DESC" },
-      take: 60,
+      take: 500,
     });
-
-    const computedStreak = calculateStreak(
-      streakCompletions
-        .filter((entry) => entry.completedAt)
-        .map((entry) => entry.completedAt as Date),
+    const streakDetails = calculateStreakDetails(
+      streakCompletions.map((entry) => entry.completedAt),
     );
+    const computedStreak = streakDetails.streak;
 
     if (user.streak !== computedStreak) {
       user.streak = computedStreak;
-      await userRepository.save(user);
+      await AppDataSource.getRepository(User).save(user);
     }
 
     return res.json({
-      user: {
-        id: user.id,
-        email: user.email,
-        displayName: user.displayName,
-        level: user.level,
-        experience: user.experience,
-        streak: computedStreak,
-      },
+      user: toUserDto(user),
       stats: {
-        roomsCount,
+        roomsCount: rooms.length,
         pendingCount,
         totalCompleted,
-        completedThisWeek,
-        weekOverview: weekOverview.map((entry) => ({
-          day: entry.day.toISOString(),
-          count: entry.count,
-        })),
+        completedThisWeek: weekOverview.reduce(
+          (sum, day) => sum + day.count,
+          0,
+        ),
+        weekOverview,
+        streakJoker: {
+          available: streakDetails.jokerAvailable,
+          // Letzter Tag, den der Joker gerettet hat (für „Dein Joker hat … deine Serie gerettet“).
+          lastUsedFor: streakDetails.protectedDays[0]?.toISOString() ?? null,
+        },
+        homeHealth: rooms.length
+          ? Math.round(
+              rooms.reduce((sum, room) => sum + room.health, 0) / rooms.length,
+            )
+          : 0,
       },
+    });
+  }),
+);
+
+router.get(
+  "/achievements",
+  authenticate,
+  asyncHandler(async (req: AuthenticatedRequest, res) => {
+    const user = req.currentUser;
+    if (!user) {
+      return res.status(401).json({ message: "Nicht authentifiziert" });
+    }
+    const { achievements } = await syncAchievements(user);
+    return res.json({
+      achievements,
+      unlockedCount: achievements.filter((entry) => entry.unlocked).length,
     });
   }),
 );

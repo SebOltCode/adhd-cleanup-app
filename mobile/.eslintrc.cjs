@@ -7,7 +7,7 @@ module.exports = {
   },
   plugins: ["@typescript-eslint"],
   extends: ["eslint:recommended", "plugin:@typescript-eslint/recommended"],
-  ignorePatterns: ["babel.config.js", "tailwind.config.js"],
+  ignorePatterns: ["babel.config.js"],
   rules: {
     "@typescript-eslint/no-explicit-any": "off",
   },

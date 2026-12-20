@@ -11,6 +11,7 @@ export type TaskDto = {
   expectedDurationMinutes: number;
   sequence: number;
   rewardPoints: number;
+  stepsInGroup?: number;
   group: {
     id: string;
     title: string;
@@ -31,19 +32,34 @@ export type TaskDto = {
 export type NextTaskResponse = {
   task: TaskDto | null;
   pendingCount: number;
+  // Schritte, die fürs gewählte Energie-Level zu lang sind.
+  tooLongCount?: number;
 };
 
 export type CompleteTaskResponse = {
   message: string;
   reward: number;
+  focusBonus: number;
   user: {
     id: string;
     level: number;
     experience: number;
     streak: number;
   };
+  room: {
+    id: string;
+    name: string;
+    emoji?: string | null;
+    healthBefore: number;
+    healthAfter: number;
+  };
+  nextDueAt: string | null;
+  achievements: AchievementDto[];
+  rewardsReached: RewardDto[];
+  savedByJoker: boolean;
   nextTask: TaskDto | null;
   pendingCount: number;
+  tooLongCount?: number;
 };
 
 export type DeferTaskResponse = {
@@ -51,6 +67,7 @@ export type DeferTaskResponse = {
   deferredTaskId: string;
   nextTask: TaskDto | null;
   pendingCount: number;
+  tooLongCount?: number;
 };
 
 export type WeekOverviewEntry = {
@@ -58,20 +75,88 @@ export type WeekOverviewEntry = {
   count: number;
 };
 
+export type UserDto = {
+  id: string;
+  email: string | null;
+  displayName: string;
+  level: number;
+  experience: number;
+  streak: number;
+  isGuest: boolean;
+};
+
 export type UserStatsResponse = {
-  user: {
-    id: string;
-    email: string;
-    displayName: string;
-    level: number;
-    experience: number;
-    streak: number;
-  };
+  user: UserDto;
   stats: {
     roomsCount: number;
     pendingCount: number;
     totalCompleted: number;
     completedThisWeek: number;
     weekOverview: WeekOverviewEntry[];
+    homeHealth: number;
+    streakJoker: { available: boolean; lastUsedFor: string | null };
   };
+};
+
+export type RoomHealthDto = {
+  id: string;
+  name: string;
+  emoji?: string | null;
+  health: number;
+  dueCount: number;
+  taskCount: number;
+};
+
+export type RoomOverviewResponse = {
+  rooms: RoomHealthDto[];
+};
+
+export type RoomTemplateDto = {
+  key: string;
+  name: string;
+  emoji?: string | null;
+  isDefault: boolean;
+  taskCount: number;
+};
+
+export type BreakdownStepDto = {
+  description: string;
+  minutes: number;
+};
+
+export type BreakdownResponse = {
+  breakdown: {
+    title: string;
+    emoji: string;
+    steps: BreakdownStepDto[];
+    source: "ai" | "template";
+  };
+  aiAvailable: boolean;
+};
+
+export type AchievementDto = {
+  key: string;
+  emoji: string;
+  title: string;
+  description: string;
+  unlocked: boolean;
+  unlockedAt: string | null;
+  progress: { current: number; target: number };
+};
+
+export type AchievementsResponse = {
+  achievements: AchievementDto[];
+  unlockedCount: number;
+};
+
+export type RewardDto = {
+  id: string;
+  title: string;
+  emoji: string;
+  targetXp: number;
+  xpNeeded: number;
+  xpEarned: number;
+  xpLeft: number;
+  reached: boolean;
+  redeemedAt: string | null;
 };
