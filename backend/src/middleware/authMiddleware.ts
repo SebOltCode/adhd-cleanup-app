@@ -29,7 +29,9 @@ export async function authenticate(
   try {
     const decoded = jwt.verify(token, JWT_SECRET) as JwtPayload;
     const userRepository = AppDataSource.getRepository(User);
-    const user = await userRepository.findOne({ where: { id: decoded.userId } });
+    const user = await userRepository.findOne({
+      where: { id: decoded.userId },
+    });
 
     if (!user) {
       return res.status(401).json({ message: "Benutzer nicht gefunden" });
@@ -39,6 +41,8 @@ export async function authenticate(
     return next();
   } catch (error) {
     console.error("JWT Fehler", error);
-    return res.status(401).json({ message: "Ungültiger oder abgelaufener Token" });
+    return res
+      .status(401)
+      .json({ message: "Ungültiger oder abgelaufener Token" });
   }
 }

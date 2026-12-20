@@ -20,6 +20,7 @@ Funktioniert und ist getestet:
 - „Was nervt dich gerade?“: eigene Aufgaben, von Claude in Mini-Schritte zerlegt (optional `ANTHROPIC_API_KEY` in `backend/.env`, sonst eingebaute Vorlagen), einmalig oder wiederkehrend
 - Tab „Erfolge“: 14 Abzeichen mit Fortschritt (z. B. „Küchen-Held:in“, „Erste Woche“, „Comeback“), neue erscheinen in der Jubel-Animation
 - Streak-Joker: ein ausgelassener Tag pro Woche bricht die Serie nicht
+- Wachsende Pflanze im Tab „Zuhause“: wächst mit jedem Schritt in 8 Stufen vom Samen zum Blütenmeer, lässt sich taufen und welkt nie
 - Selbstgewählte Belohnungen („Bei 100 XP gönne ich mir einen Kinoabend“) mit Fortschritt auf der Fokus-Seite
 - Statistikansicht: Level, XP, Streak, Wochenübersicht
 

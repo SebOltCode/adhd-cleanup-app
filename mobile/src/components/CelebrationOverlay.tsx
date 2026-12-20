@@ -11,6 +11,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import { colors, gradients } from "../theme";
 import { HealthBar } from "./HealthBar";
+import { GrowingPlant } from "./GrowingPlant";
 
 export type Celebration = {
   id: number;
@@ -29,6 +30,8 @@ export type Celebration = {
   achievements: { emoji: string; title: string }[];
   rewardsReached: { emoji: string; title: string }[];
   savedByJoker: boolean;
+  // Pflanze hat eine neue Stufe erreicht.
+  plantGrew: { name: string; stage: number; stageName: string } | null;
 };
 
 type CelebrationOverlayProps = {
@@ -147,7 +150,8 @@ export const CelebrationOverlay = ({
     const extras =
       celebration.achievements.length +
       celebration.rewardsReached.length +
-      (celebration.savedByJoker ? 1 : 0);
+      (celebration.savedByJoker ? 1 : 0) +
+      (celebration.plantGrew ? 1 : 0);
     const holdMs =
       (celebration.levelUp ? 2200 : 1500) + Math.min(3, extras) * 900;
 
@@ -273,7 +277,26 @@ export const CelebrationOverlay = ({
         </Animated.View>
       ) : null}
 
-      {active.achievements.map((achievement) => (
+      {active.plantGrew ? (
+        <Animated.View style={[styles.plantBox, { opacity: xpRise }]}>
+          <GrowingPlant
+            stage={active.plantGrew.stage}
+            growth={0}
+            size={64}
+            sway={false}
+          />
+          <View style={styles.plantTextBox}>
+            <Text style={styles.extraLabel}>
+              {active.plantGrew.name} ist gewachsen!
+            </Text>
+            <Text style={styles.extraText}>
+              {active.plantGrew.stageName} 🌱
+            </Text>
+          </View>
+        </Animated.View>
+      ) : null}
+
+      {active.achievements.slice(0, 2).map((achievement) => (
         <Animated.View
           key={achievement.title}
           style={[styles.extraBox, { opacity: xpRise }]}
@@ -284,6 +307,16 @@ export const CelebrationOverlay = ({
           </Text>
         </Animated.View>
       ))}
+
+      {active.achievements.length > 2 ? (
+        <Animated.Text style={[styles.moreText, { opacity: xpRise }]}>
+          +{active.achievements.length - 2}{" "}
+          {active.achievements.length - 2 === 1
+            ? "weiteres Abzeichen"
+            : "weitere Abzeichen"}{" "}
+          im Erfolge-Tab 🏅
+        </Animated.Text>
+      ) : null}
 
       {active.rewardsReached.map((reward) => (
         <Animated.View
@@ -364,6 +397,25 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "700",
     textAlign: "center",
+  },
+  moreText: {
+    color: colors.white,
+    fontSize: 13,
+    fontWeight: "700",
+    marginTop: 8,
+  },
+  plantBox: {
+    marginTop: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(134,239,172,0.92)",
+    borderRadius: 16,
+    paddingLeft: 6,
+    paddingRight: 18,
+    paddingVertical: 4,
+  },
+  plantTextBox: {
+    marginLeft: 6,
   },
   extraBox: {
     marginTop: 12,

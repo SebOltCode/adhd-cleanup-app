@@ -173,6 +173,7 @@ export const TaskScreen = () => {
           achievements: result.achievements ?? [],
           rewardsReached: result.rewardsReached ?? [],
           savedByJoker: result.savedByJoker ?? false,
+          plantGrew: result.plantGrew ?? null,
         });
       }
       queryClient.setQueryData<NextTaskResponse>(nextTaskKey, {

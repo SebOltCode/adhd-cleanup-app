@@ -12,7 +12,9 @@ export const DEMO_USER = {
 
 export const ensureDemoUser = async () => {
   const userRepository = AppDataSource.getRepository(User);
-  const existing = await userRepository.findOne({ where: { email: DEMO_USER.email } });
+  const existing = await userRepository.findOne({
+    where: { email: DEMO_USER.email },
+  });
   if (existing) {
     return;
   }
@@ -21,9 +23,15 @@ export const ensureDemoUser = async () => {
   await AppDataSource.transaction(async (manager) => {
     const user = await manager.save(
       User,
-      manager.create(User, { email: DEMO_USER.email, passwordHash, displayName: DEMO_USER.displayName }),
+      manager.create(User, {
+        email: DEMO_USER.email,
+        passwordHash,
+        displayName: DEMO_USER.displayName,
+      }),
     );
     await seedDefaultContentForUser(manager, user);
   });
-  console.log(`👤 Test-Account angelegt: ${DEMO_USER.email} / ${DEMO_USER.password}`);
+  console.log(
+    `👤 Test-Account angelegt: ${DEMO_USER.email} / ${DEMO_USER.password}`,
+  );
 };

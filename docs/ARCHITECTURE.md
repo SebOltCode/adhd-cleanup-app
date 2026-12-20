@@ -26,7 +26,7 @@ Mobile (Expo/React Native) <——> REST API (Express + TypeORM) <——> Postgr
 | `UserAchievement` | Freigeschaltete Abzeichen (`key`, `unlockedAt`); Definitionen in `services/achievementService.ts`                                                       |
 | `Reward`          | Selbstgewählte Belohnung mit `startXp`/`targetXp` und `redeemedAt`                                                                                      |
 
-Beziehungen: `User 1:n Room`, `Room 1:n Item`, `Item 1:n TaskGroup`, `TaskGroup 1:n Task`, `Task 1:n TaskProgress`, `Task 1:n TaskCompletion`. `User.isGuest` markiert Gast-Accounts. `User 1:n UserAchievement`, `User 1:n Reward`. Eigene Aufgaben sind Items mit `metadata.custom` (und `metadata.oneOff` für einmalige).
+Beziehungen: `User 1:n Room`, `Room 1:n Item`, `Item 1:n TaskGroup`, `TaskGroup 1:n Task`, `Task 1:n TaskProgress`, `Task 1:n TaskCompletion`. `User.isGuest` markiert Gast-Accounts, `User.plantName` den Namen der Pflanze (Stufe wird aus der Anzahl der `TaskCompletion`s berechnet, `utils/plant.ts`). `User 1:n UserAchievement`, `User 1:n Reward`. Eigene Aufgaben sind Items mit `metadata.custom` (und `metadata.oneOff` für einmalige).
 
 ## Services & Logik
 

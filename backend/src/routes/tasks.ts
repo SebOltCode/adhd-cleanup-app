@@ -22,6 +22,7 @@ import { addDays, startOfDay } from "../utils/date";
 import { Reward } from "../models/Reward";
 import { syncAchievements } from "../services/achievementService";
 import { toRewardDto } from "./rewards";
+import { plantFor } from "../utils/plant";
 import {
   computeDueAt,
   computeRoomHealth,
@@ -252,6 +253,14 @@ router.post(
           )
           .map((entry) => toRewardDto(entry, updatedUser.experience));
 
+    // Pflanze: neue Stufe erreicht? Dann feiern wir das mit.
+    const stepsAfter = await AppDataSource.getRepository(TaskCompletion).count({
+      where: { user: { id: user.id } },
+    });
+    const plantAfter = plantFor(stepsAfter, updatedUser.plantName);
+    const plantBefore = plantFor(stepsAfter - (alreadyCompleted ? 0 : 1));
+    const plantGrew = plantAfter.stage > plantBefore.stage ? plantAfter : null;
+
     const statesAfter = await loadTaskStates(user.id);
     const healthAfter =
       computeRoomHealth(statesAfter).find((entry) => entry.id === room.id)
@@ -288,6 +297,8 @@ router.post(
       achievements: newlyUnlocked,
       rewardsReached,
       savedByJoker,
+      plant: plantAfter,
+      plantGrew,
       nextTask,
       pendingCount,
       tooLongCount,
